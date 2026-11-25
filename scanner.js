@@ -14,11 +14,8 @@ const is4H_Milestone = (currentUTCHour % 4 === 0) || isManualRun;
 // Các mốc 1D & 1W (07:30, 23:30 VN) tương ứng với UTC là 0 và 16
 const is1D_1W_Milestone = (currentUTCHour === 0 || currentUTCHour === 16) || isManualRun;
 
-// 1H & 2H: Chạy mỗi giờ
-const TIMEFRAMES = [
-    { label: '1H', mexcTf: '60m', binanceTf: '1h' },
-    { label: '2H', mexcTf: '120m', binanceTf: '2h' }
-];
+// Khởi tạo danh sách khung thời gian cần quét (Đã loại bỏ 1H và 2H)
+const TIMEFRAMES = [];
 
 // 4H: Chạy vào các mốc 4H
 if (is4H_Milestone) {
@@ -237,6 +234,11 @@ async function getKlines(symbol, timeItem) {
 // 6. QUY TRÌNH CHẠY QUÉT
 // =========================================================================
 async function runScanner() {
+    if (TIMEFRAMES.length === 0) {
+        console.log(`[${new Date().toLocaleString('vi-VN')}] Không nằm trong mốc giờ quét 4H, 1D, 1W. Bỏ qua.`);
+        return;
+    }
+
     console.log(`[${new Date().toLocaleString('vi-VN')}] Bắt đầu quy trình quét thị trường MEXC Futures...`);
     
     let { symbols, tickerMap } = await getTopFuturesSymbols();
@@ -294,10 +296,8 @@ async function runScanner() {
             console.log(`=> Khung ${timeItem.label}: Không có cặp nào thỏa mãn.`);
             
             // LUÔN BÁO KHÔNG CÓ KẾT QUẢ CHO CÁC KHUNG 4H, 1D, 1W
-            if (timeItem.label === '4H' || timeItem.label === '1D' || timeItem.label === '1W') {
-                let emptyMsg = `ℹ️ <b>TÍN HIỆU [Khung ${timeItem.label}]</b>\n\nKhông có cặp thoả mãn`;
-                await sendTelegramMessage(emptyMsg);
-            }
+            let emptyMsg = `ℹ️ <b>TÍN HIỆU [Khung ${timeItem.label}]</b>\n\nKhông có cặp thoả mãn`;
+            await sendTelegramMessage(emptyMsg);
         }
     }
 }
