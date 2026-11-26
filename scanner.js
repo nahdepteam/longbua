@@ -14,7 +14,7 @@ const is4H_Milestone = (currentUTCHour % 4 === 0) || isManualRun;
 // Các mốc 1D & 1W (07:30, 23:30 VN) tương ứng với UTC là 0 và 16
 const is1D_1W_Milestone = (currentUTCHour === 0 || currentUTCHour === 16) || isManualRun;
 
-// Khởi tạo danh sách khung thời gian cần quét (Đã loại bỏ 1H và 2H)
+// Khởi tạo danh sách khung thời gian cần quét (Chỉ gồm 4H, 1D, 1W)
 const TIMEFRAMES = [];
 
 // 4H: Chạy vào các mốc 4H
@@ -75,7 +75,7 @@ function computeMACD(closes) {
 }
 
 // =========================================================================
-// 4. KIỂM TRA MÔ HÌNH BÁO ĐÁY CHUẨN MACD SUPER
+// 4. KIỂM TRA MÔ HÌNH BÁO ĐÁY CHUẨN MACD SUPER & PHÂN LOẠI MÔ HÌNH
 // =========================================================================
 function checkStrictDivergence(rawList) {
     if (!rawList || rawList.length < 150) return { found: false };
@@ -102,6 +102,7 @@ function checkStrictDivergence(rawList) {
     let b3_val = null, b3_bar = null, b3_price = null;
 
     let lastSignalAgo = -1;
+    let lastPatternType = '';
 
     for (let bar = 0; bar < n; bar++) {
         let macd = macdLine[bar];
@@ -159,6 +160,7 @@ function checkStrictDivergence(rawList) {
 
                     if (cond_maxDist && cond_minDist && cond_belowZero && cond_macdDivBot && cond_priceDivBot && cond_noCrossZ) {
                         lastSignalAgo = (n - 1) - bar;
+                        lastPatternType = macd_HS ? 'VDV' : '3đáy';
                         b3_val = null;
                     }
                 }
@@ -169,7 +171,7 @@ function checkStrictDivergence(rawList) {
 
     // NHẬN CẢ NẾN LIVE (0) VÀ NẾN VỪA ĐÓNG (1)
     if (lastSignalAgo >= 0 && lastSignalAgo <= 1) {
-        return { found: true, candlesAgo: lastSignalAgo };
+        return { found: true, candlesAgo: lastSignalAgo, patternType: lastPatternType };
     }
     return { found: false };
 }
@@ -265,7 +267,8 @@ async function runScanner() {
                         symbol: symbol,
                         price: tickerMap[symbol]?.price || 0,
                         change: tickerMap[symbol]?.change || 0,
-                        candlesAgo: result.candlesAgo
+                        candlesAgo: result.candlesAgo,
+                        patternType: result.patternType
                     });
                 }
             }
@@ -287,7 +290,7 @@ async function runScanner() {
                 
                 msg += `📌 <b>${item.symbol}</b>\n`;
                 msg += `• Giá: <code>$${item.price}</code> (${item.change >= 0 ? '+' : ''}${item.change.toFixed(2)}%)\n`;
-                msg += `• Trạng thái: ${agoStr}\n`;
+                msg += `• ${item.patternType} Trạng thái: ${agoStr}\n`;
                 msg += `• Chart Futures: <a href="${tvMexc}">MEXC</a> | <a href="${tvBinance}">Binance</a> | <a href="${tvBybit}">Bybit</a>\n\n`;
             });
 
