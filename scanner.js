@@ -160,7 +160,7 @@ function checkStrictDivergence(rawList) {
 
                     if (cond_maxDist && cond_minDist && cond_belowZero && cond_macdDivBot && cond_priceDivBot && cond_noCrossZ) {
                         lastSignalAgo = (n - 1) - bar;
-                        lastPatternType = macd_HS ? 'VDV' : '3đáy';
+                        lastPatternType = macd_HS ? 'VDV' : '3 đáy';
                         b3_val = null;
                     }
                 }
@@ -288,9 +288,9 @@ async function runScanner() {
                 
                 let agoStr = item.candlesAgo === 0 ? '⚡ Đúng nến hiện tại (Live)' : 'Cách 1 nến (Vừa đóng)';
                 
-                msg += `📌 <b>${item.symbol}</b>\n`;
+                msg += `📌 <b>${item.symbol} ${item.patternType}</b>\n`;
                 msg += `• Giá: <code>$${item.price}</code> (${item.change >= 0 ? '+' : ''}${item.change.toFixed(2)}%)\n`;
-                msg += `• ${item.patternType} Trạng thái: ${agoStr}\n`;
+                msg += `• Trạng thái: ${agoStr}\n`;
                 msg += `• Chart Futures: <a href="${tvMexc}">MEXC</a> | <a href="${tvBinance}">Binance</a> | <a href="${tvBybit}">Bybit</a>\n\n`;
             });
 
