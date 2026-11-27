@@ -160,7 +160,7 @@ function checkStrictDivergence(rawList) {
 
                     if (cond_maxDist && cond_minDist && cond_belowZero && cond_macdDivBot && cond_priceDivBot && cond_noCrossZ) {
                         lastSignalAgo = (n - 1) - bar;
-                        lastPatternType = macd_HS ? 'VDV' : '3 đáy';
+                        lastPatternType = macd_HS ? 'VDV' : '3M';
                         b3_val = null;
                     }
                 }
@@ -286,12 +286,12 @@ async function runScanner() {
                 let tvBinance = `https://www.tradingview.com/chart/?symbol=BINANCE:${cleanSymbol}USDT.P`;
                 let tvBybit = `https://www.tradingview.com/chart/?symbol=BYBIT:${cleanSymbol}USDT.P`;
                 
-                let agoStr = item.candlesAgo === 0 ? '⚡ Đúng nến hiện tại (Live)' : 'Cách 1 nến (Vừa đóng)';
+                let agoStr = item.candlesAgo === 0 ? 'Live' : 'Vừa đóng';
                 
-                msg += `📌 <b>${item.symbol} ${item.patternType}</b>\n`;
-                msg += `• Giá: <code>$${item.price}</code> (${item.change >= 0 ? '+' : ''}${item.change.toFixed(2)}%)\n`;
-                msg += `• Trạng thái: ${agoStr}\n`;
-                msg += `• Chart Futures: <a href="${tvMexc}">MEXC</a> | <a href="${tvBinance}">Binance</a> | <a href="${tvBybit}">Bybit</a>\n\n`;
+                msg += `📌 <b>${item.symbol}</b>\n`;
+                msg += `-  <b>${item.patternType}</b> (${agoStr})\n`;
+                msg += `-  Giá:<code>$${item.price}</code> (${item.change >= 0 ? '+' : ''}${item.change.toFixed(2)}%)\n`;
+                msg += `-  Chart Futures: <a href="${tvMexc}">MEXC</a> | <a href="${tvBinance}">Binance</a> | <a href="${tvBybit}">Bybit</a>\n\n`;
             });
 
             await sendTelegramMessage(msg);
